@@ -1,7 +1,4 @@
-# PCCR
 
-Code for **Text-Based Person Retrieval via Part-Aware Counterfactual Learning and Confidence-Guided
-Re-Ranking** (Jielong He, Feng Chen).
 
 PCCR adds two modules to a BLIP dual-encoder retriever:
 
@@ -168,15 +165,7 @@ entering `L_CRS`. `train.py --legacy` applies that setting (`legacy_preset` in t
 | `pos_swap_ratio` | 20 % of a batch is replaced by the least similar image / caption of the same identity |
 | `itm_raw_sim` | ITM hard negatives are mined on un-normalised projections |
 
-## Citation
 
-```bibtex
-@article{he2026pccr,
-  title  = {Text-Based Person Retrieval via Part-Aware Counterfactual Learning and Confidence-Guided Re-Ranking},
-  author = {He, Jielong and Chen, Feng},
-  year   = {2026},
-  note   = {Preprint}
-}
 ```
 
 ## Acknowledgements
