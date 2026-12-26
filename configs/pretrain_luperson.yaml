@@ -1,0 +1,31 @@
+# ReID-domain pre-training on LUPerson images with MLLM captions (initialisation of the "*" rows
+# of Table 1). Only L_ITC + L_ITM are used; PCHC is applied when fine-tuning on the benchmarks.
+
+dataset: luperson
+data_root: ../data
+lmdb_path: LUPerson/lmdb                  # LUPerson LMDB: key '<city>_<video>_<tracklet>_<frame>' -> image
+keys_path: LUPerson/keys.pkl              # {'keys': [...]}
+json_path: LUPerson/Td-qwen.json          # {image path: caption}, from MLLM4Text-ReID
+pid_level: tracklet                       # images of one tracklet share an identity (tracklet | image)
+max_words: 72
+image_size: 224
+
+# evaluation after every epoch
+eval_config: configs/cuhk.yaml
+
+pretrained: checkpoint/model_base.pth
+vit: base
+vit_grad_ckpt: False
+vit_ckpt_layer: 4
+
+batch_size_train: 64
+batch_size_test: 16
+init_lr: 1.0e-5
+min_lr: 0.0
+weight_decay: 0.05
+max_epoch: 10
+k_test: 16
+k_test_train: 16
+
+pchc:
+  enable_crs: False

@@ -1,0 +1,83 @@
+# PCCR on CUHK-PEDES.
+
+# ------------------------------------------------------------------ data
+dataset: cuhk
+data_root: ../data                        # or --data_root
+image_root: CUHK-PEDES/imgs
+ann_file: CUHK-PEDES/reid_raw.json
+test_ann_file: null                       # optional test annotation with per-caption "attributes"
+pchc_file: annotations/pchc/cuhk.json     # PCHC records, see "PCHC samples" in the README
+captions_per_image: 2
+max_words: 72
+image_size: 224
+
+# ------------------------------------------------------------------ retriever (BLIP base)
+pretrained: checkpoint/model_base.pth     # checkpoint/pccr_luperson.pth for the "*" rows of Table 1
+vit: base
+vit_grad_ckpt: False                      # True saves memory
+vit_ckpt_layer: 4
+
+# ------------------------------------------------------------------ optimisation
+batch_size_train: 32                      # per process
+batch_size_test: 64
+init_lr: 1.0e-5
+min_lr: 0.0
+weight_decay: 0.05
+max_epoch: 30
+k_test: 32                                # gallery images re-scored by the ITM head per query
+k_test_train: 16                          # same, for the evaluation after every training epoch
+
+# ------------------------------------------------------------------ PCHC (Sec. 3.1)
+pchc:
+  enable_crs: True                        # L_CRS on: L = L_ITC + L_ITM + omega * L_CRS
+  crs_mode: pair                          # pair | chain | no_cs, see pccr/pchc.py
+  crs_margin: 0.1                         # gamma
+  crs_weight: 0.1                         # omega
+  cf_batch_size: 8                        # counterfactual samples per process and iteration
+  part_sim_th: null                       # re-apply tau_p (Eq. 7) when loading pchc_file
+  # offline generation, tools/pchc_*.py
+  tau_p: 0.65                             # part-similarity threshold, Eq. (7)
+  schp_scheme: lip                        # label set of the SCHP model (lip | atr)
+  parsing_root: CUHK-PEDES/parsing       # SCHP label maps: <parsing_root>/<image path>.png
+  edit_dir: pchc_edit                     # edited images go to <image_root>/<edit_dir>/
+
+# ------------------------------------------------------------------ CRRM (Sec. 3.2)
+crrm:
+  top_k: 4                                # K
+  mu_s: 0.4                               # Eq. (18)
+  mu_v: 0.6                               # Eq. (18)
+  delta: 0.6                              # rank decay, Eq. (19)
+  eta: 0.4                                # softmax temperature, Eq. (20)
+  lam: 0.9                                # lambda, Eq. (22)
+  tau_c: 0.2                              # confidence gating threshold
+
+mllm:
+  model_path: Qwen/Qwen3-VL-8B-Instruct   # hub id or local directory
+editor:
+  model_path: Qwen/Qwen-Image-Edit
+
+# ------------------------------------------------------------------ optional training settings
+# Not part of the paper, all off by default. `train.py --legacy` applies legacy_preset, the
+# setting of the released checkpoints; see "Training settings" in the README.
+legacy:
+  use_detailed_captions: False            # also train on "detailed_captions" of ann_file
+  mlm_mask_prob: 0.0                      # BERT-style random masking of the training captions
+  pos_swap_ratio: 0.0                     # swap part of the batch for the least similar same-ID image / caption
+  num_pos_samples: 4                      # same-ID samples loaded per item for the swap
+  itm_raw_sim: False                      # mine ITM hard negatives on un-normalised projections
+  cf_as_new_ids: False                    # add (I_c, T_c) to the training set as new identities
+  cf_sort_by_part_score: False            #   keep the records with the highest selected-part score ...
+  cf_max_records: null                    #   ... up to this many
+  cf_include_nondistinct: False           #   also add T_c of non-distinct records as captions of I_a
+
+legacy_preset:
+  use_detailed_captions: True
+  mlm_mask_prob: 0.2
+  pos_swap_ratio: 0.2
+  itm_raw_sim: True
+  cf_as_new_ids: True
+  cf_sort_by_part_score: True
+  cf_max_records: 5000
+  cf_include_nondistinct: True
+  pchc:
+    enable_crs: False

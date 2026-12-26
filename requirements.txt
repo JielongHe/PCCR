@@ -1,0 +1,15 @@
+# Retriever: train.py, tools/pchc_mine.py, tools/crrm_retrieve.py
+torch
+torchvision
+timm
+transformers
+numpy
+Pillow
+PyYAML
+
+# Pre-training on LUPerson only
+#   lmdb
+# MLLM steps (tools/pchc_verify.py, tools/crrm_mllm.py): Qwen3-VL
+#   transformers>=4.57  accelerate
+# Counterfactual editing (tools/pchc_edit.py): Qwen-Image-Edit
+#   diffusers>=0.35  accelerate
